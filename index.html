@@ -14,10 +14,33 @@
 <style>
   html, body { margin:0; height:100%; background:#fff; overflow:hidden; }
   iframe { position:fixed; inset:0; width:100%; height:100%; border:0; }
+  #help { position:fixed; z-index:10; left:12px; right:12px; bottom:calc(16px + env(safe-area-inset-bottom)); background:#fff; border:1px solid #ddd; border-radius:12px; box-shadow:0 4px 16px rgba(0,0,0,.15); padding:16px; font:15px/1.6 system-ui, sans-serif; color:#222; }
+  #help[hidden] { display:none; }
+  #help b { display:block; font-size:16px; margin-bottom:4px; }
+  #help p { margin:0 0 12px; }
+  #help .row { display:flex; gap:8px; flex-wrap:wrap; }
+  #help a, #help button { flex:1; min-width:120px; text-align:center; padding:12px; border-radius:8px; font-size:15px; text-decoration:none; border:1px solid #C8453B; }
+  #help a { background:#C8453B; color:#fff; }
+  #help button { background:#fff; color:#C8453B; }
 </style>
 </head>
 <body>
 <!-- 漫画棚（GAS の web アプリ）を画面いっぱいに出すだけのページ。上の警告の帯を出さないための試し（2026-12-31） -->
-<iframe src="https://script.google.com/macros/s/AKfycbypu7doKmfn7Qi8GHEgPWrEc5JsGPo_I3RBqR5w7zhxxFU_0qTqgQG4qSnyt8zVOXc/exec" allow="camera; clipboard-write" title="漫画棚"></iframe>
+<iframe id="app" src="https://script.google.com/macros/s/AKfycbypu7doKmfn7Qi8GHEgPWrEc5JsGPo_I3RBqR5w7zhxxFU_0qTqgQG4qSnyt8zVOXc/exec" allow="camera; clipboard-write" title="漫画棚"></iframe>
+<!-- 2027-01-01: 初めて開いた人・許可を取り消した人は、この枠の中では Google の許可の画面が出せず白いままになる。
+     アプリが「表示できた」と知らせてこなければ、アプリを直接開いて許可する案内を出す -->
+<div id="help" hidden role="alert">
+  <b>表示されないときは</b>
+  <p>初めて使うときや、許可を取り消したあとは、一度アプリを直接開いて Google の許可が必要です。下のボタンで開いて許可したら、ここに戻って「読み込み直す」を押してください。</p>
+  <div class="row"><a id="open" target="_blank" rel="noopener">開いて許可する</a><button type="button" id="reload">読み込み直す</button></div>
+</div>
+<script>
+  const app = document.getElementById('app'), help = document.getElementById('help');
+  document.getElementById('open').href = app.src;
+  let ready = false;
+  addEventListener('message', e => { if (e.data && e.data.app === 'mangadana' && e.data.ready) { ready = true; help.hidden = true; } });
+  setTimeout(() => { if (!ready) help.hidden = false; }, 12000);
+  document.getElementById('reload').onclick = () => location.reload();
+</script>
 </body>
 </html>
