@@ -41,6 +41,16 @@
   addEventListener('message', e => { if (e.data && e.data.app === 'mangadana' && e.data.ready) { ready = true; help.hidden = true; } });
   setTimeout(() => { if (!ready) help.hidden = false; }, 12000);
   document.getElementById('reload').onclick = () => location.reload();
+  // 2027-01-01: Pixel 10 でホーム画面のアプリから開くと、文字が小さく横に余白が出た（本人の報告）。
+  // Chrome が「デスクトップ版サイト」で開くと、画面の幅を 980px ほどとして描き、縮めて見せるためと思われる（未確認）。
+  // タッチの端末で、描く幅が画面の幅よりずっと広いときは、その分だけ拡大して、スマホの幅で描かせる
+  function fitPhone() {
+    const sw = screen.width, iw = window.innerWidth * (parseFloat(document.documentElement.style.zoom) || 1);
+    const k = navigator.maxTouchPoints > 0 && sw < 700 && iw > sw * 1.4 ? iw / sw : 1;
+    document.documentElement.style.zoom = k === 1 ? '' : String(k);
+  }
+  fitPhone();
+  addEventListener('resize', fitPhone);
 </script>
 </body>
 </html>
